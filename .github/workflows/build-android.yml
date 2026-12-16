@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', '.github/workflows/deploy-web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Add microphone and camera permissions
+        run: python3 scripts/patch_manifest.py
+
+      - name: Generate app icon and splash
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#120c1a' --iconBackgroundColorDark '#120c1a' --splashBackgroundColor '#120c1a' --splashBackgroundColorDark '#120c1a' || echo "icon step skipped"
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Parla.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parla-apk
+          path: Parla.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" Parla.apk \
+            --title "Parla APK (build ${{ github.run_number }})" \
+            --notes "Tap **Parla.apk** below to download, then open it on your Android phone to install. If asked, allow installing apps from your browser or Files app." \
+            --latest
