@@ -1,8 +1,8 @@
 {
-  "name": "parla",
+  "name": "accent",
   "version": "1.0.0",
   "private": true,
-  "description": "Parla: AI language tutor, phrasebook, translator and 30-day challenge",
+  "description": "Accent: AI language tutor, phrasebook, translator and 30-day challenge",
   "scripts": { "sync": "npx cap sync" },
   "devDependencies": { "@capacitor/assets": "^4.0.0", "@capacitor/cli": "^9.0.0" },
   "dependencies": {

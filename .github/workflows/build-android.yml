@@ -35,7 +35,7 @@ jobs:
         run: python3 scripts/patch_manifest.py
 
       - name: Generate app icon and splash
-        run: npx capacitor-assets generate --android --iconBackgroundColor '#120c1a' --iconBackgroundColorDark '#120c1a' --splashBackgroundColor '#120c1a' --splashBackgroundColorDark '#120c1a' || echo "icon step skipped"
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#030304' --iconBackgroundColorDark '#030304' --splashBackgroundColor '#030304' --splashBackgroundColorDark '#030304' || echo "icon step skipped"
 
       - name: Sync web app into Android project
         run: npx cap sync android
@@ -47,20 +47,20 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Parla.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Accent.apk
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Parla-apk
-          path: Parla.apk
+          name: Accent-apk
+          path: Accent.apk
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" Parla.apk \
-            --title "Parla APK (build ${{ github.run_number }})" \
-            --notes "Tap **Parla.apk** below to download, then open it on your Android phone to install. If asked, allow installing apps from your browser or Files app." \
+          gh release create "$TAG" Accent.apk \
+            --title "Accent APK (build ${{ github.run_number }})" \
+            --notes "Tap **Accent.apk** below to download, then open it on your Android phone to install. If asked, allow installing apps from your browser or Files app." \
             --latest

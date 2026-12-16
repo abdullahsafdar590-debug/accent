@@ -1,8 +1,8 @@
 {
-  "appId": "com.akvisuals.parla",
-  "appName": "Parla",
+  "appId": "com.akvisuals.accent",
+  "appName": "Accent",
   "webDir": "www",
-  "backgroundColor": "#120c1a",
-  "android": { "backgroundColor": "#120c1a" },
-  "ios": { "backgroundColor": "#120c1a", "contentInset": "never" }
+  "backgroundColor": "#030304",
+  "android": { "backgroundColor": "#030304" },
+  "ios": { "backgroundColor": "#030304", "contentInset": "never" }
 }
