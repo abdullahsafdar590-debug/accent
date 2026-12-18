@@ -168,6 +168,7 @@ main{padding:calc(var(--top) + 12px) 0 calc(var(--bot) + 130px)}
   <h2 class="sec" style="margin-top:6px">Talk with your tutor</h2>
   <p class="lbl" id="talkIntro" style="margin:-4px 0 16px"></p>
   <div class="picker" id="topics"></div>
+  <button class="see" id="typeMode" style="margin-top:12px;font-size:14px"></button>
   <div class="card testcard"><div class="ic" style="color:var(--coral)" id="testIc"></div><div style="flex:1"><h3 id="testTitle">Weekly speaking test</h3><p>10 minutes of real conversation, scored like an exam.</p></div><button class="btn" id="testGo">Start</button></div>
  </div>
  <div id="talkChat" class="hide">
@@ -262,6 +263,41 @@ main{padding:calc(var(--top) + 12px) 0 calc(var(--bot) + 130px)}
 </main>
 
 <style>
+.call{position:fixed;inset:0;z-index:40;background:radial-gradient(70% 45% at 50% 30%,rgba(232,194,126,.14),transparent 70%),radial-gradient(90% 60% at 50% 110%,rgba(90,105,125,.35),transparent 70%),#030304;display:flex;flex-direction:column;align-items:center;padding:calc(var(--top) + 20px) 20px calc(var(--bot) + 28px);overflow:auto}
+.call .ctop{text-align:center;display:grid;gap:4px}
+.call .ctop small{color:var(--mut);font-size:14px}
+.call .ctop b{font:600 20px Sora,sans-serif}
+.call .ctime{font:700 17px Sora,sans-serif;color:var(--coral);font-variant-numeric:tabular-nums}
+.orbw{flex:1;display:grid;place-items:center;min-height:300px;width:100%}
+.orb{position:relative;width:min(62vw,240px);aspect-ratio:1;display:grid;place-items:center}
+.orb img{width:70%;border-radius:28%;position:relative;z-index:2;box-shadow:0 20px 50px -10px rgba(0,0,0,.8)}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(232,194,126,.5);transform:scale(var(--s,1));transition:transform .12s linear,opacity .3s}
+.orb i:nth-child(2){inset:-14%;border-color:rgba(232,194,126,.25);transform:scale(calc(var(--s,1)*1.02))}
+.orb i:nth-child(3){inset:-28%;border-color:rgba(232,194,126,.12);transform:scale(calc(var(--s,1)*1.04))}
+.orb.tutor i{border-color:rgba(220,223,228,.6)}
+.cstate{margin-top:18px;font-weight:600;color:var(--mut);text-align:center}
+.caps{width:100%;max-width:560px;min-height:96px;display:grid;gap:6px;align-content:end;text-align:center;font-size:17px;line-height:1.4;margin-bottom:22px}
+.caps p{margin:0;unicode-bidi:plaintext}
+.caps .me{color:var(--coral)}
+.caps .old{opacity:.45;font-size:15px}
+.cbar{display:flex;gap:26px;align-items:center;justify-content:center}
+.cb{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#1a1a1d;border:1px solid rgba(255,255,255,.1)}
+.cb.on{background:#f4f5f7;color:#030304}
+.cb.end{width:78px;height:78px;background:#ff3b4f;border:0;color:#fff;box-shadow:0 12px 30px -8px rgba(255,59,79,.6)}
+.cbl{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+.rep{width:100%;max-width:640px;display:grid;gap:12px;padding-bottom:20px}
+.rep h2{font-size:24px;margin-top:6px}
+.rep .card h3{font-size:17px;margin-bottom:8px}
+.rep .it{padding:10px 0;border-top:1px solid rgba(255,255,255,.07);font-size:15px}
+.rep .it:first-of-type{border:0}
+.rep s{color:var(--bad);text-decoration-thickness:2px}.rep ins{color:var(--good);text-decoration:none;font-weight:600}
+.rep .it small{display:block;color:var(--mut);font-size:13px;margin-top:2px;unicode-bidi:plaintext}
+.rep .sc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.rep .sc3 b{display:block;font:700 26px Sora,sans-serif;color:var(--coral)}
+.rep .sc3 span{font-size:12px;color:var(--mut)}
+</style>
+<div class="call hide" id="call" role="dialog" aria-modal="true" aria-label="Voice call with tutor"></div>
+<style>
 nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:8px 8px calc(var(--bot) + 8px);background:#101012;border-top:1px solid rgba(255,255,255,.07);border-radius:30px 30px 0 0;box-shadow:0 -14px 30px -10px rgba(0,0,0,.8)}
 nav button{display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--dim);padding:6px 0;min-height:56px}
 nav button[aria-current=page]{color:var(--coral)}nav .fab{justify-self:center;width:68px;height:68px;min-height:68px;border-radius:50%;margin-top:-40px;display:grid;place-items:center;background:linear-gradient(180deg,#fbe8c0,#d9ad66 55%,#b98a45);color:#1c1408;border:7px solid #030304;box-shadow:0 10px 24px -6px rgba(232,194,126,.55);padding:0}nav .fab[aria-current=page]{color:#1c1408}
@@ -301,7 +337,7 @@ nav button[aria-current=page]{color:var(--coral)}nav .fab{justify-self:center;wi
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',book:'<path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h14"/>',tr:'<path d="M4 5h8M8 3v2M5.5 5c1 4 4 7 6.5 8M10.5 5c-1 4-3.5 7-6.5 9M13 21l4-10 4 10M14.5 17.5h5"/>',chart:'<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M5 12h14M13 6l6 6-6 6"/>',spk:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',swap:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',check:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',flame:'<path d="M12 3s5 4.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 1.5-4s.5 2 2 2.5C10 8 12 3 12 3z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>',slow:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 12h4"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',chev:'<path d="m9 6 6 6-6 6"/>',arrow:'<path d="M7 17 17 7M8 7h9v9"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
+const P={home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>',book:'<path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h14"/>',tr:'<path d="M4 5h8M8 3v2M5.5 5c1 4 4 7 6.5 8M10.5 5c-1 4-3.5 7-6.5 9M13 21l4-10 4 10M14.5 17.5h5"/>',chart:'<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M5 12h14M13 6l6 6-6 6"/>',spk:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',swap:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',check:'<path d="m5 12 5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',flame:'<path d="M12 3s5 4.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 1.5-4s.5 2 2 2.5C10 8 12 3 12 3z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>',slow:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 12h4"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',chev:'<path d="m9 6 6 6-6 6"/>',arrow:'<path d="M7 17 17 7M8 7h9v9"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',hang:'<path d="M3 14c5-5 13-5 18 0l-2.5 3-4-1.5v-2.5a9 9 0 0 0-5 0v2.5L5.5 17z"/>',micoff:'<path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-6-.5M5 11a7 7 0 0 0 11.5 5.3M19 11a7 7 0 0 1-.6 2.8M12 18v3"/>',cc:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
 const I=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const EM={
 trophy:'<svg viewBox="0 0 64 64" filter="url(#eS)"><path d="M21 12 H43 Q46 30 40 36 Q32 42 24 36 Q18 30 21 12Z" fill="url(#eG)"/><path d="M21 16 H12 Q11 28 23 31 M43 16 H52 Q53 28 41 31" fill="none" stroke="url(#eG)" stroke-width="4" stroke-linecap="round"/><rect x="29" y="39" width="6" height="8" fill="url(#eG)"/><rect x="21" y="46" width="22" height="8" rx="3" fill="url(#eC)"/><ellipse cx="27" cy="20" rx="4" ry="7" fill="#fff" opacity=".45"/></svg>',
@@ -413,7 +449,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go
 
 // ---------- home ----------
 const short=n=>n==='Chinese (Mandarin)'?'ZH':n.slice(0,2).toUpperCase();
-function heroAction(){if(!ch()){S.ch[S.target]={start:today()};touch();renderHome();toast(`Day 1 of learning ${S.target}. Let's go!`);return}const n=dayN();if(n>=curWeek()*7&&!testsFor().some(x=>x.week===curWeek()))return startSession('test');go('vProgress')}
+function heroAction(){if(!ch()){S.ch[S.target]={start:today()};touch();renderHome();toast(`Day 1 of learning ${S.target}. Let's go!`);return}const n=dayN();if(n>=curWeek()*7&&!testsFor().some(x=>x.week===curWeek()))return canCall()?startCall('test'):startSession('test');go('vProgress')}
 function renderHome(){
  roll();const c=ch(),n=dayN(),t=today(),h=new Date().getHours();
  $('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening');
@@ -428,7 +464,7 @@ function renderHome(){
  $('plan').innerHTML=P.map(x=>{const st=x[2]>=1?'ok':x[2]>0?'go':'no';return `<button data-go="${x[3]}"><span class="st ${st}">${st==='ok'?I('check',14):st==='go'?I('chev',12):''}</span><small>${x[0]}</small><b>${x[1]}</b></button>`}).join('');
  $('quick').innerHTML=[['vTalk','chat','AI speaking tutor','Talk on any topic, get corrected'],['test','trophy','Weekly speaking test','10 minutes, scored A1 to C2'],['vPhrases','book','Everyday phrases','Listen, repeat, learn'],['vTranslate','cam','Scan & translate','Paste text or photograph paper']].map(q=>`<button class="card prow" data-go="${q[0]}"><span class="em">${EM[q[1]]}</span><span><b>${q[2]}</b><small>${q[3]}</small></span><span class="arr">${I('arrow',18)}</span></button>`).join('');
 }
-$('vHome').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='hero')return heroAction();if(g==='test')return startSession('test');go(g)});
+$('vHome').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='hero')return heroAction();if(g==='test')return canCall()?startCall('test'):startSession('test');go(g)});
 $('langPill').addEventListener('click',openSheet);
 $('srIc').innerHTML=I('search',20);$('askGo').innerHTML=I('arrow',20);
 $('seeAll').addEventListener('click',()=>go('vTalk'));
@@ -440,14 +476,15 @@ function renderTalk(){
  const has=sess&&(sess.msgs.length||sess.busy||sess.over);
  $('talkPick').classList.toggle('hide',!!has);$('talkChat').classList.toggle('hide',!has);
  $('composer').classList.toggle('hide',!(view==='vTalk'&&sess&&!sess.over));
- $('talkIntro').textContent=`Pick a topic. Your tutor speaks ${S.target} and corrects your mistakes as you go.`;
+ $('talkIntro').textContent=canCall()?`Pick a topic to start a voice call. Just talk naturally in ${S.target}. You get your corrections when you hang up.`:`Pick a topic. Your tutor speaks ${S.target} and corrects your mistakes as you go.`;
+ $('typeMode').textContent=!S.key||!navigator.mediaDevices?'':textMode?'Prefer talking? Switch to voice calls':'Prefer typing? Use text chat instead';$('typeMode').classList.toggle('hide',!S.key||!navigator.mediaDevices);
  $('topics').innerHTML=TOPICS.map(t=>`<button class="card topic" data-t="${esc(t[0])}"><b>${esc(t[0])}</b><small>${esc(t[1])}</small></button>`).join('');
  $('testTitle').textContent=ch()?`Week ${curWeek()} speaking test`:'Speaking test';
  if(has)renderChat();
 }
 $('testIc').innerHTML=I('trophy');
-$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(b)startSession('talk',b.dataset.t)});
-$('testGo').addEventListener('click',()=>startSession('test'));
+$('topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(!b)return;if(canCall())startCall('talk',b.dataset.t);else startSession('talk',b.dataset.t)});
+$('testGo').addEventListener('click',()=>canCall()?startCall('test'):startSession('test'));
 function lvlHint(){const t=testsFor().slice(-1)[0];return t?`The learner's last tested level is ${t.level}.`:'Work out the learner\'s level from their messages and match it.'}
 const FMT=()=>`Return ONLY this JSON: {"reply":"your message in ${S.target}","translation":"your message translated into ${S.native}","corrections":[{"original":"the learner's wrong words","corrected":"the fixed words","explanation":"one short sentence in ${explainLang()}"}],"better":"a more natural way to say the learner's whole last message in ${S.target}, or empty string if it was already natural"}`;
 function sysTalk(){return `You are the Accent tutor, a warm, patient ${S.target} speaking partner and tutor. The learner's native language is ${S.native}. ${lvlHint()} Topic: ${sess.topic}.
@@ -556,6 +593,139 @@ function showReport(t,msgs){
  $('repDone').addEventListener('click',()=>{sess=null;renderTalk();go('vProgress')});
 }
 
+
+// ---------- live voice call ----------
+let textMode=false,CALL=null;
+const canCall=()=>!textMode&&!!S.key&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!!window.WebSocket&&!!(window.AudioContext||window.webkitAudioContext);
+$('typeMode').addEventListener('click',()=>{textMode=!textMode;renderTalk()});
+const WORK='class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("cap",P)';
+async function liveModel(){
+ if(S.liveModel)return S.liveModel;
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=300&key='+encodeURIComponent(S.key));const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw {message:'Google says: '+((j.error&&j.error.message)||r.status)};
+ const L=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('bidiGenerateContent')).map(m=>m.name.replace('models/','')).filter(n=>!/transcribe|translate|thinking|image|tts/.test(n));
+ const pick=L.find(n=>/live$/.test(n))||L.find(n=>/live/.test(n)&&!/preview/.test(n))||L.find(n=>/live/.test(n))||L.find(n=>/native-audio/.test(n))||L[0];
+ if(!pick)throw {message:'Your Gemini key has no access to live voice models. Use text chat for now.'};
+ S.liveModel=pick;lsSave();return pick;
+}
+function callPrompt(){
+ if(CALL.mode==='test')return `You are a friendly, professional ${S.target} speaking examiner on a live voice call running a 10-minute speaking test. The learner's native language is ${S.native}. Speak ONLY ${S.target}. Ask ONE question at a time. Start easy (introductions, daily life), then gradually harder: past experiences, future plans, opinions with reasons, comparisons, hypothetical situations. Don't correct or teach during the test; react in a few words, then ask the next question. Keep every turn short. If you can't understand, politely ask them to repeat.`;
+ return `You are a warm, friendly ${S.target} speaking partner on a live phone call with a learner whose native language is ${S.native}. ${lvlHint()} Topic: ${CALL.topic}.
+Talk exactly like a real person on a phone call: short, natural replies (one or two sentences), react to what they said, show interest, and keep the conversation flowing with a follow-up question. Speak ONLY ${S.target}, clearly and at a natural pace; use simpler words if the learner seems to be a beginner. Do NOT correct their mistakes during the call; all feedback comes after the call. If you didn't understand, ask them to say it again. Never give long monologues.`;
+}
+function b64(i16){const u=new Uint8Array(i16.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function renderCall(){
+ const c=$('call');
+ c.innerHTML=`<div class="ctop"><small>${CALL.mode==='test'?'Week '+curWeek()+' speaking test':'Voice call · '+esc(S.target)}</small><b>${esc(CALL.mode==='test'?'Speaking test':CALL.topic)}</b><span class="ctime" id="cTime">Connecting…</span></div>
+ <div class="orbw"><div><div class="orb" id="orb"><i></i><i></i><i></i><img src="icon-512.png" alt=""></div><div class="cstate" id="cState">Connecting…</div></div></div>
+ <div class="caps" id="caps"></div>
+ <div class="cbar"><div><button class="cb" id="cMute" aria-label="Mute">${I('mic',26)}</button><div class="cbl" id="cMuteL">Mute</div></div><div><button class="cb end" id="cEnd" aria-label="End call">${I('hang',30)}</button><div class="cbl">End</div></div><div><button class="cb on" id="cCaps" aria-label="Captions">${I('cc',26)}</button><div class="cbl">Captions</div></div></div>`;
+ c.classList.remove('hide');
+ $('cEnd').onclick=()=>hangup();
+ $('cMute').onclick=()=>{CALL.muted=!CALL.muted;$('cMute').classList.toggle('on',CALL.muted);$('cMute').innerHTML=I(CALL.muted?'micoff':'mic',26);$('cMuteL').textContent=CALL.muted?'Unmute':'Mute'};
+ $('cCaps').onclick=()=>{CALL.nocaps=!CALL.nocaps;$('cCaps').classList.toggle('on',!CALL.nocaps);drawCaps()};
+}
+function drawCaps(){const el=$('caps');if(!el||!CALL)return;if(CALL.nocaps){el.innerHTML='';return}
+ const L=CALL.lines.slice(-3);el.innerHTML=L.map((l,i)=>`<p class="${l.role==='me'?'me':''} ${i<L.length-1?'old':''}">${esc(l.text.trim())}</p>`).join('')}
+function addLine(role,t){const last=CALL.lines[CALL.lines.length-1];if(last&&last.role===role&&!last.done)last.text+=t;else{if(last)last.done=true;CALL.lines.push({role,text:t})}drawCaps()}
+async function startCall(mode,topic){
+ if(CALL)return;
+ let ac;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){toast('Audio is not available on this device.');return}
+ CALL={mode,topic:topic||'Speaking test',ac,lines:[],muted:false,playT:0,srcs:[],over:false,level:0,start:0,week:curWeek()};
+ renderCall();
+ try{
+  try{ac.resume()}catch(e){}
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  CALL.stream=stream;
+  let model;try{model=await liveModel()}catch(e){throw e}
+  await connectLive(model).catch(async e=>{S.liveModel='';lsSave();const m2=await liveModel();if(m2===model)throw e;return connectLive(m2)});
+ }catch(e){
+  const msg=e&&e.name==='NotAllowedError'?'Microphone access was blocked. Allow the microphone for this app in your phone Settings, then try again.':((e&&e.message)||'The call could not connect.');
+  cleanup();$('call').classList.add('hide');CALL=null;toast(msg);
+ }
+}
+function connectLive(model){return new Promise((res,rej)=>{
+ const ws=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key='+encodeURIComponent(S.key));
+ CALL.ws=ws;let ready=false;
+ ws.onopen=()=>ws.send(JSON.stringify({setup:{model:'models/'+model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}},systemInstruction:{parts:[{text:callPrompt()}]},inputAudioTranscription:{},outputAudioTranscription:{}}}));
+ ws.onmessage=async ev=>{let d;try{d=JSON.parse(typeof ev.data==='string'?ev.data:await ev.data.text())}catch(e){return}
+  if(!CALL||CALL.over)return;
+  if(d.setupComplete){ready=true;res();
+   ws.send(JSON.stringify({clientContent:{turns:[{role:'user',parts:[{text:CALL.mode==='test'?'(The call just connected. Greet me in one short sentence and ask the first test question.)':'(The call just connected. Say hi warmly in one short sentence and ask your first question about the topic.)'}]}],turnComplete:true}}));
+   beginMic().catch(e=>{toast('Microphone could not start.');hangup()});return}
+  onLive(d)};
+ ws.onclose=e=>{if(!ready)rej({message:'Voice call could not start'+(e.reason?': '+e.reason:'.')});else if(CALL&&!CALL.over){toast('The call dropped'+(e.reason?': '+e.reason:'.'));hangup()}};
+})}
+async function beginMic(){
+ const ac=CALL.ac;await ac.resume();
+ const url=URL.createObjectURL(new Blob([WORK],{type:'application/javascript'}));await ac.audioWorklet.addModule(url);
+ const src=ac.createMediaStreamSource(CALL.stream),node=new AudioWorkletNode(ac,'cap'),g=ac.createGain();g.gain.value=0;
+ src.connect(node);node.connect(g);g.connect(ac.destination);CALL.src=src;CALL.node=node;
+ const ratio=ac.sampleRate/16000;let pos=0,out=[];
+ node.port.onmessage=e=>{if(!CALL||CALL.over)return;const f=e.data;let sum=0;
+  for(;pos<f.length;pos+=ratio){const v=f[Math.floor(pos)];out.push(v);sum+=v*v}pos-=f.length;
+  CALL.level=CALL.level*.7+Math.sqrt(sum/Math.max(1,f.length/ratio))*.3*(CALL.muted?0:1);
+  if(out.length>=1600){const i16=new Int16Array(out.length);for(let i=0;i<out.length;i++){const v=CALL.muted?0:Math.max(-1,Math.min(1,out[i]));i16[i]=v*32767}out=[];
+   if(CALL.ws&&CALL.ws.readyState===1)CALL.ws.send(JSON.stringify({realtimeInput:{audio:{data:b64(i16),mimeType:'audio/pcm;rate=16000'}}}))}
+ };
+ CALL.start=Date.now();anim();
+}
+function onLive(d){
+ const sc=d.serverContent;if(!sc)return;
+ if(sc.interrupted){for(const x of CALL.srcs)try{x.stop()}catch(e){}CALL.srcs=[];CALL.playT=0}
+ if(sc.inputTranscription&&sc.inputTranscription.text)addLine('me',sc.inputTranscription.text);
+ if(sc.outputTranscription&&sc.outputTranscription.text)addLine('tutor',sc.outputTranscription.text);
+ for(const p of (sc.modelTurn&&sc.modelTurn.parts)||[]){if(p.inlineData&&p.inlineData.data)playPcm(p.inlineData.data)}
+ if(sc.turnComplete){const l=CALL.lines[CALL.lines.length-1];if(l)l.done=true}
+}
+function playPcm(data){
+ const ac=CALL.ac,bin=atob(data),n=bin.length>>1,buf=ac.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+ for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;ch[i]=v/32768}
+ const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);const t=Math.max(ac.currentTime+.02,CALL.playT);s.start(t);CALL.playT=t+buf.duration;
+ CALL.srcs.push(s);s.onended=()=>{if(CALL)CALL.srcs=CALL.srcs.filter(x=>x!==s)};
+}
+function anim(){
+ if(!CALL||CALL.over)return;
+ const sp=CALL.playT>CALL.ac.currentTime+.03,o=$('orb');
+ if(o){o.classList.toggle('tutor',sp);o.style.setProperty('--s',sp?(1+.05*Math.sin(Date.now()/140)+.04).toFixed(3):(1+Math.min(.35,CALL.level*4)).toFixed(3))}
+ const el=(Date.now()-CALL.start)/1000,lim=CALL.mode==='test'?600:0;
+ $('cTime').textContent=lim?Math.max(0,Math.ceil((lim-el)/60))+' min left':Math.floor(el/60)+':'+String(Math.floor(el%60)).padStart(2,'0');
+ $('cState').textContent=CALL.muted?'You are muted':sp?'Tutor is speaking…':'Listening… just talk';
+ if(lim&&el>=lim){hangup();return}
+ requestAnimationFrame(anim);
+}
+function cleanup(){if(!CALL)return;CALL.over=true;try{CALL.ws&&CALL.ws.close()}catch(e){}try{CALL.stream&&CALL.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{CALL.node&&CALL.node.disconnect();CALL.src&&CALL.src.disconnect()}catch(e){}for(const x of CALL.srcs||[])try{x.stop()}catch(e){}try{CALL.ac.close()}catch(e){}}
+async function hangup(){
+ if(!CALL||CALL.over)return;const C=CALL;cleanup();
+ const mins=C.start?(Date.now()-C.start)/60000:0;if(mins>0)addMin(mins);S.talks++;touch();
+ const lines=C.lines.map(l=>({role:l.role,text:l.text.trim()})).filter(l=>l.text);
+ const mine=lines.filter(l=>l.role==='me');
+ if(mine.length<1){$('call').classList.add('hide');CALL=null;toast('Call ended.');renderHome();return}
+ if(C.mode==='test'){
+  $('call').classList.add('hide');CALL=null;
+  sess={mode:'test',topic:'Speaking test',msgs:lines.map(l=>({role:l.role,text:l.text})),busy:false,over:false,start:C.start,week:C.week};
+  go('vTalk');finishTest();return;
+ }
+ $('call').innerHTML='<div class="orbw"><div style="text-align:center"><div class="typing" style="margin:0 auto"><i></i><i></i><i></i></div><p class="cstate">Reviewing your call…</p></div></div>';
+ try{
+  const tx=lines.map(l=>(l.role==='me'?'Learner: ':'Tutor: ')+l.text).join('\n');
+  const r=await ai(`You are an expert ${S.target} speaking coach. Review this phone-call transcript between a learner and a tutor. The learner's native language is ${S.native}. The text was auto-transcribed from speech, so ignore punctuation, capital letters and small transcription glitches; focus only on the LEARNER's real mistakes in grammar, word choice and phrasing.
+Return ONLY JSON: {"summary":"2 encouraging sentences in ${explainLang()}","fluency":0-100,"grammar":0-100,"vocabulary":0-100,"mistakes":[{"original":"what the learner said","corrected":"correct ${S.target}","explanation":"short reason in ${explainLang()}"}],"better":[{"said":"a correct but basic line the learner said","natural":"how a native speaker would say it"}],"words":[{"word":"a useful ${S.target} word or phrase for this topic","meaning":"meaning in ${S.native}"}],"tip":"one practical tip for the next call in ${explainLang()}"}
+List up to 10 mistakes, up to 6 better lines and 5 words.`,[{role:'user',content:'Transcript:\n'+tx}]);
+  const M=(r.mistakes||[]).filter(m=>m&&m.corrected);for(const m of M)S.mistakes.push({o:String(m.original||''),c:String(m.corrected),e:String(m.explanation||''),d:today(),l:S.target});S.mistakes=S.mistakes.slice(-80);
+  addXp(10+Math.min(40,Math.round(mins*4)));
+  const n=k=>Math.max(0,Math.min(100,Math.round(Number(r[k])||0)));
+  $('call').innerHTML=`<div class="rep"><span class="lbl">${esc(C.topic)} · ${Math.max(1,Math.round(mins))} min call</span><h2>Call feedback</h2><p>${esc(r.summary||'')}</p>
+  <div class="card sc3"><div><b>${n('fluency')}</b><span>Fluency</span></div><div><b>${n('grammar')}</b><span>Grammar</span></div><div><b>${n('vocabulary')}</b><span>Vocabulary</span></div></div>
+  ${M.length?`<div class="card"><h3>Mistakes to fix</h3>${M.map(m=>`<div class="it"><s>${esc(m.original)}</s> → <ins>${esc(m.corrected)}</ins><small>${esc(m.explanation)}</small></div>`).join('')}</div>`:'<div class="card"><h3>No mistakes found. Great job!</h3></div>'}
+  ${(r.better||[]).length?`<div class="card"><h3>Say it more naturally</h3>${r.better.map(b=>`<div class="it">You said: ${esc(b.said)}<br><ins>Better: ${esc(b.natural)}</ins></div>`).join('')}</div>`:''}
+  ${(r.words||[]).length?`<div class="card"><h3>Words to use next time</h3>${r.words.map(w=>`<div class="it"><b>${esc(w.word)}</b><small>${esc(w.meaning)}</small></div>`).join('')}</div>`:''}
+  ${r.tip?`<div class="card"><h3>Tip for your next call</h3><p style="margin:0">${esc(r.tip)}</p></div>`:''}
+  <div class="card"><h3>Transcript</h3>${lines.map(l=>`<div class="it"><b style="color:${l.role==='me'?'var(--coral)':'var(--lilac)'}">${l.role==='me'?'You':'Tutor'}:</b> ${esc(l.text)}</div>`).join('')}</div>
+  <button class="btn" id="repClose" style="min-height:52px">Done</button></div>`;
+ }catch(e){aiErr(e);$('call').innerHTML='<div class="rep"><h2>Call ended</h2><p>Couldn\'t create your feedback this time.</p><button class="btn" id="repClose">Done</button></div>'}
+ CALL=null;$('repClose').onclick=()=>{$('call').classList.add('hide');go('vHome')};
+}
 // ---------- phrases ----------
 let cat=CATS[0][0],phBusy=false;
 const phKey=()=>S.target+'|'+S.native;
@@ -652,7 +822,7 @@ function renderProgress(){
 }
 $('vProgress').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='chStart'||b.id==='chRestart'){S.ch[S.target]={start:today()};touch();renderProgress();renderHome();toast('Challenge started. Day 1!');return}
- if(b.dataset.wt)startSession('test')});
+ if(b.dataset.wt)canCall()?startCall('test'):startSession('test')});
 
 // ---------- settings ----------
 function openSheet(){renderSheet();$('sheet').classList.remove('hide')}
