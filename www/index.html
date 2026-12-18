@@ -375,7 +375,7 @@ async function ai(system,msgs,image){
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body});
   if(r.status===404)continue;
   const j=await r.json().catch(()=>({}));
-  if(!r.ok){const msg=(j.error&&j.error.message)||'';throw {code:r.status===429?'rate_limited':'api',message:/API key/i.test(msg)?'Your AI key was not accepted. Check it in Settings.':(msg||'AI error '+r.status)}}
+  if(!r.ok){const msg=(j.error&&j.error.message)||'';throw {code:r.status===429?'rate_limited':'api',message:'Google says: '+(msg||('error '+r.status))}}
   const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
   return parseJ(t);
  }
@@ -672,7 +672,17 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('setNative').addEventListener('change',e=>{S.native=e.target.value;touch();renderSheet();renderAll()});
 $('setTarget').addEventListener('change',e=>{S.target=e.target.value;sess=null;clearInterval(tick);touch();renderSheet();renderAll()});
 for(const id of ['setExplain','setGoal','setVoice'])$(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;if(id==='setExplain')S.explain=v;if(id==='setGoal')S.goal=Number(v);if(id==='setVoice')S.voice=v==='1';touch();renderSheet();renderHome()});
-$('keySave').addEventListener('click',()=>{S.key=$('keyIn').value.trim();$('keyIn').value='';lsSave();renderSheet();toast(S.key?'Key saved. You can start talking!':'Key removed.')});
+$('keySave').addEventListener('click',async()=>{
+ const k=$('keyIn').value.replace(/\s+/g,'').replace(/^["']|["']$/g,'');
+ if(!k){S.key='';lsSave();renderSheet();toast('Key removed.');return}
+ if(!/^AIza/.test(k)){$('keyStat').textContent='That doesn\'t look like a Gemini key. It should start with "AIza". Copy it again from aistudio.google.com/apikey.';return}
+ const b=$('keySave');b.disabled=true;b.textContent='Checking key…';$('keyStat').textContent='';
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(k));const j=await r.json().catch(()=>({}));
+  if(r.ok){S.key=k;$('keyIn').value='';lsSave();renderSheet();toast('Key works! You can start talking.')}
+  else $('keyStat').textContent='Google rejected this key: '+((j.error&&j.error.message)||('error '+r.status));
+ }catch(e){$('keyStat').textContent='Could not reach Google. Check your internet connection and try again.'}
+ b.disabled=false;b.textContent='Save key';
+});
 $('resetBtn').addEventListener('click',()=>$('resetAsk').classList.remove('hide'));
 $('resetNo').addEventListener('click',()=>$('resetAsk').classList.add('hide'));
 $('resetYes').addEventListener('click',()=>{const k=S.key,n=S.native,t=S.target;S=Object.assign({},JSON.parse(JSON.stringify(D)),{key:k,native:n,target:t});touch();closeSheet();renderAll();toast('Progress reset.')});
